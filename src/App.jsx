@@ -149,6 +149,38 @@ export default function LanguageLearningApp() {
           transform: rotateY(180deg);
           font-size: 18px;
         }
+        
+        .pagination {
+          display: flex;
+          justify-content: center;
+          gap: 8px;
+          margin: 16px 0;
+          align-items: center;
+        }
+        
+        .pagination button {
+          padding: 8px 12px;
+          background: white;
+          border: 1px solid #d4ccc5;
+          border-radius: 6px;
+          cursor: pointer;
+          font-size: 12px;
+          transition: all 0.2s;
+        }
+        
+        .pagination button:hover:not(:disabled) {
+          background: #f5f1ea;
+        }
+        
+        .pagination button:disabled {
+          opacity: 0.5;
+          cursor: not-allowed;
+        }
+        
+        .pagination .page-info {
+          font-size: 12px;
+          color: #888;
+        }
       `}</style>
 
       <div className="status-bar">
@@ -204,13 +236,15 @@ export default function LanguageLearningApp() {
   );
 }
 
-/* ==================== 日文學習組件 ==================== */
+/* ==================== 日文學習組件（分頁版本） ==================== */
 function JapaneseLearning({ userId }) {
   const [content, setContent] = useState([]);
   const [progress, setProgress] = useState({});
   const [loading, setLoading] = useState(true);
   const [message, setMessage] = useState("");
   const [flipped, setFlipped] = useState({});
+  const [currentPage, setCurrentPage] = useState(0);
+  const ITEMS_PER_PAGE = 5;
 
   useEffect(() => {
     loadData();
@@ -291,6 +325,12 @@ function JapaneseLearning({ userId }) {
       </div>
     );
   }
+
+  // 分頁邏輯
+  const totalPages = Math.ceil(content.length / ITEMS_PER_PAGE);
+  const startIndex = currentPage * ITEMS_PER_PAGE;
+  const endIndex = startIndex + ITEMS_PER_PAGE;
+  const currentItems = content.slice(startIndex, endIndex);
 
   const stats = {
     total: content.length,
@@ -398,12 +438,31 @@ function JapaneseLearning({ userId }) {
         </div>
       </div>
 
-      {/* 卡片翻轉 */}
+      {/* 分頁控制 */}
+      <div className="pagination">
+        <button
+          onClick={() => setCurrentPage(Math.max(0, currentPage - 1))}
+          disabled={currentPage === 0}
+        >
+          上一頁
+        </button>
+        <span className="page-info">
+          第 {currentPage + 1} / {totalPages} 頁
+        </span>
+        <button
+          onClick={() => setCurrentPage(Math.min(totalPages - 1, currentPage + 1))}
+          disabled={currentPage === totalPages - 1}
+        >
+          下一頁
+        </button>
+      </div>
+
+      {/* 卡片翻轉 - 只顯示當前頁的 5 個 */}
       <div>
         <p style={{ fontSize: "12px", color: "#888", margin: "0 0 12px 0" }}>
           點擊卡片翻轉
         </p>
-        {content.map((item) => {
+        {currentItems.map((item) => {
           const p = progress[item.char] || {
             status: "未学",
             reviewCount: 0,
@@ -495,13 +554,15 @@ function JapaneseLearning({ userId }) {
   );
 }
 
-/* ==================== 韓文學習組件 ==================== */
+/* ==================== 韓文學習組件（分頁版本） ==================== */
 function KoreanLearning({ userId }) {
   const [content, setContent] = useState([]);
   const [progress, setProgress] = useState({});
   const [loading, setLoading] = useState(true);
   const [message, setMessage] = useState("");
   const [flipped, setFlipped] = useState({});
+  const [currentPage, setCurrentPage] = useState(0);
+  const ITEMS_PER_PAGE = 5;
 
   useEffect(() => {
     loadData();
@@ -580,6 +641,12 @@ function KoreanLearning({ userId }) {
       </div>
     );
   }
+
+  // 分頁邏輯
+  const totalPages = Math.ceil(content.length / ITEMS_PER_PAGE);
+  const startIndex = currentPage * ITEMS_PER_PAGE;
+  const endIndex = startIndex + ITEMS_PER_PAGE;
+  const currentItems = content.slice(startIndex, endIndex);
 
   const stats = {
     total: content.length,
@@ -687,12 +754,31 @@ function KoreanLearning({ userId }) {
         </div>
       </div>
 
-      {/* 卡片翻轉 */}
+      {/* 分頁控制 */}
+      <div className="pagination">
+        <button
+          onClick={() => setCurrentPage(Math.max(0, currentPage - 1))}
+          disabled={currentPage === 0}
+        >
+          上一頁
+        </button>
+        <span className="page-info">
+          第 {currentPage + 1} / {totalPages} 頁
+        </span>
+        <button
+          onClick={() => setCurrentPage(Math.min(totalPages - 1, currentPage + 1))}
+          disabled={currentPage === totalPages - 1}
+        >
+          下一頁
+        </button>
+      </div>
+
+      {/* 卡片翻轉 - 只顯示當前頁的 5 個 */}
       <div>
         <p style={{ fontSize: "12px", color: "#888", margin: "0 0 12px 0" }}>
           點擊卡片翻轉
         </p>
-        {content.map((item) => {
+        {currentItems.map((item) => {
           const p = progress[item.char] || {
             status: "未学",
             reviewCount: 0,
