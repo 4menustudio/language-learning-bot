@@ -1,13 +1,13 @@
 ﻿import React, { useState, useEffect } from "react";
 import { BookOpen, RotateCw } from "lucide-react";
 
-// 敺垢 API ?箇?蝬脣?
+// 後端 API 基礎網址
 const API_BASE = "https://secretary-bot-backend-production.up.railway.app/api";
 
-// ?脣? LINE User ID嚗? LIFF 銝???
+// 獲取 LINE User ID（從 LIFF 上下文）
 function getUserId() {
-  // ?函?撖?LIFF ?啣?銝哨???敺?liff.getContext() ?脣?
-  // ?砍皜祈岫?剁?
+  // 在真實 LIFF 環境中，這會從 liff.getContext() 獲取
+  // 本地測試用：
   if (typeof liff !== "undefined") {
     const context = liff.getContext();
     return context?.userId || "test-user-local";
@@ -17,12 +17,12 @@ function getUserId() {
 
 const TABS = {
   japanese: {
-    label: "?交?",
-    icon: "??",
+    label: "日文",
+    icon: "🇯🇵",
   },
   korean: {
-    label: "??",
-    icon: "??",
+    label: "韓文",
+    icon: "🇰🇷",
   },
 };
 
@@ -191,11 +191,11 @@ export default function LanguageLearningApp() {
             hour12: false,
           })}
         </span>
-        <span>隤?摮貊?</span>
+        <span>語言學習</span>
       </div>
 
       <div className="header">
-        <h1>{TABS[tab].label}摮貊?</h1>
+        <h1>{TABS[tab].label}學習</h1>
       </div>
 
       <div className="content">
@@ -236,7 +236,7 @@ export default function LanguageLearningApp() {
   );
 }
 
-/* ==================== ?交?摮貊?蝯辣嚗????穿? ==================== */
+/* ==================== 日文學習組件（分頁版本） ==================== */
 function JapaneseLearning({ userId }) {
   const [content, setContent] = useState([]);
   const [progress, setProgress] = useState({});
@@ -253,14 +253,14 @@ function JapaneseLearning({ userId }) {
   async function loadData() {
     setLoading(true);
     try {
-      // ???抒蔭?批捆
+      // 加載內置內容
       const contentRes = await fetch(`${API_BASE}/japanese/content`);
       const contentData = await contentRes.json();
       if (contentData.success) {
         setContent(contentData.content || []);
       }
 
-      // ???冽?脣漲
+      // 加載用戶進度
       const progressRes = await fetch(
         `${API_BASE}/japanese/progress/${userId}`
       );
@@ -273,8 +273,8 @@ function JapaneseLearning({ userId }) {
         setProgress(progressMap);
       }
     } catch (err) {
-      console.error("???交??豢?憭望?嚗?, err);
-      setMessage("????憭望?");
+      console.error("加載日文數據失敗：", err);
+      setMessage("❌ 加載失敗");
     } finally {
       setLoading(false);
     }
@@ -290,9 +290,9 @@ function JapaneseLearning({ userId }) {
 
       const data = await res.json();
       if (data.success) {
-        setMessage(`??${data.message}`);
+        setMessage(`✅ ${data.message}`);
         setTimeout(() => setMessage(""), 2000);
-        // ????脣漲
+        // 重新加載進度
         const progressRes = await fetch(
           `${API_BASE}/japanese/progress/${userId}`
         );
@@ -306,7 +306,7 @@ function JapaneseLearning({ userId }) {
         }
       }
     } catch (err) {
-      setMessage("???湔憭望?");
+      setMessage("❌ 更新失敗");
     }
   }
 
@@ -321,12 +321,12 @@ function JapaneseLearning({ userId }) {
   if (loading) {
     return (
       <div style={{ textAlign: "center", padding: "20px", color: "#888" }}>
-        ??銝?..
+        加載中...
       </div>
     );
   }
 
-  // ???摩
+  // 分頁邏輯
   const totalPages = Math.ceil(content.length / ITEMS_PER_PAGE);
   const startIndex = currentPage * ITEMS_PER_PAGE;
   const endIndex = startIndex + ITEMS_PER_PAGE;
@@ -334,8 +334,8 @@ function JapaneseLearning({ userId }) {
 
   const stats = {
     total: content.length,
-    learned: Object.values(progress).filter((p) => p.status === "撌脣飛").length,
-    reviewed: Object.values(progress).filter((p) => p.status === "撌脰?蝧?)
+    learned: Object.values(progress).filter((p) => p.status === "已学").length,
+    reviewed: Object.values(progress).filter((p) => p.status === "已复习")
       .length,
   };
 
@@ -345,10 +345,10 @@ function JapaneseLearning({ userId }) {
         <div
           style={{
             padding: "10px 12px",
-            backgroundColor: message.includes("??) ? "#e8f5e9" : "#ffebee",
+            backgroundColor: message.includes("✅") ? "#e8f5e9" : "#ffebee",
             borderRadius: "6px",
             fontSize: "12px",
-            color: message.includes("??) ? "#2e7d32" : "#c62828",
+            color: message.includes("✅") ? "#2e7d32" : "#c62828",
             textAlign: "center",
           }}
         >
@@ -356,7 +356,7 @@ function JapaneseLearning({ userId }) {
         </div>
       )}
 
-      {/* ?脣漲蝯梯? */}
+      {/* 進度統計 */}
       <div
         style={{
           display: "grid",
@@ -374,7 +374,7 @@ function JapaneseLearning({ userId }) {
           }}
         >
           <p style={{ fontSize: "12px", color: "#888", margin: "0 0 4px 0" }}>
-            蝮賣
+            總數
           </p>
           <p style={{ fontSize: "20px", fontWeight: "600", color: "#2c2c2a", margin: "0" }}>
             {stats.total}
@@ -390,7 +390,7 @@ function JapaneseLearning({ userId }) {
           }}
         >
           <p style={{ fontSize: "12px", color: "#888", margin: "0 0 4px 0" }}>
-            撌脣飛
+            已學
           </p>
           <p style={{ fontSize: "20px", fontWeight: "600", color: "#5a8b5a", margin: "0" }}>
             {stats.learned}
@@ -406,17 +406,18 @@ function JapaneseLearning({ userId }) {
           }}
         >
           <p style={{ fontSize: "12px", color: "#888", margin: "0 0 4px 0" }}>
-            撌脰?蝧?          </p>
+            已複習
+          </p>
           <p style={{ fontSize: "20px", fontWeight: "600", color: "#378add", margin: "0" }}>
             {stats.reviewed}
           </p>
         </div>
       </div>
 
-      {/* ?脣漲璇?*/}
+      {/* 進度條 */}
       <div>
         <p style={{ fontSize: "12px", color: "#888", margin: "0 0 6px 0" }}>
-          摮貊??脣漲
+          學習進度
         </p>
         <div
           style={{
@@ -437,30 +438,33 @@ function JapaneseLearning({ userId }) {
         </div>
       </div>
 
-      {/* ???批 */}
+      {/* 分頁控制 */}
       <div className="pagination">
         <button
           onClick={() => setCurrentPage(Math.max(0, currentPage - 1))}
           disabled={currentPage === 0}
         >
-          銝???        </button>
+          上一頁
+        </button>
         <span className="page-info">
-          蝚?{currentPage + 1} / {totalPages} ??        </span>
+          第 {currentPage + 1} / {totalPages} 頁
+        </span>
         <button
           onClick={() => setCurrentPage(Math.min(totalPages - 1, currentPage + 1))}
           disabled={currentPage === totalPages - 1}
         >
-          銝???        </button>
+          下一頁
+        </button>
       </div>
 
-      {/* ?∠?蝧餉? - ?芷＊蝷箇????5 ??*/}
+      {/* 卡片翻轉 - 只顯示當前頁的 5 個 */}
       <div>
         <p style={{ fontSize: "12px", color: "#888", margin: "0 0 12px 0" }}>
-          暺??∠?蝧餉?
+          點擊卡片翻轉
         </p>
         {currentItems.map((item) => {
           const p = progress[item.char] || {
-            status: "?芸飛",
+            status: "未學",
             reviewCount: 0,
           };
           const isFlipped = flipped[item.char];
@@ -491,55 +495,56 @@ function JapaneseLearning({ userId }) {
 
               <div style={{ display: "flex", gap: "6px" }}>
                 <button
-                  onClick={() => updateStatus(item.char, "?芸飛")}
+                  onClick={() => updateStatus(item.char, "未學")}
                   style={{
                     flex: 1,
                     padding: "8px",
                     backgroundColor:
-                      p.status === "?芸飛" ? "#f5f1ea" : "white",
+                      p.status === "未學" ? "#f5f1ea" : "white",
                     border: "0.5px solid #d4ccc5",
                     borderRadius: "4px",
                     fontSize: "12px",
                     cursor: "pointer",
-                    color: p.status === "?芸飛" ? "#8b5a5a" : "#888",
-                    fontWeight: p.status === "?芸飛" ? "600" : "400",
+                    color: p.status === "未學" ? "#8b5a5a" : "#888",
+                    fontWeight: p.status === "未學" ? "600" : "400",
                   }}
                 >
-                  ?芸飛
+                  未學
                 </button>
                 <button
-                  onClick={() => updateStatus(item.char, "撌脣飛")}
+                  onClick={() => updateStatus(item.char, "已學")}
                   style={{
                     flex: 1,
                     padding: "8px",
                     backgroundColor:
-                      p.status === "撌脣飛" ? "#d0e8d0" : "white",
+                      p.status === "已學" ? "#d0e8d0" : "white",
                     border: "0.5px solid #d4ccc5",
                     borderRadius: "4px",
                     fontSize: "12px",
                     cursor: "pointer",
-                    color: p.status === "撌脣飛" ? "#5a8b5a" : "#888",
-                    fontWeight: p.status === "撌脣飛" ? "600" : "400",
+                    color: p.status === "已學" ? "#5a8b5a" : "#888",
+                    fontWeight: p.status === "已學" ? "600" : "400",
                   }}
                 >
-                  撌脣飛
+                  已學
                 </button>
                 <button
-                  onClick={() => updateStatus(item.char, "撌脰?蝧?)}
+                  onClick={() => updateStatus(item.char, "已複習")}
                   style={{
                     flex: 1,
                     padding: "8px",
                     backgroundColor:
-                      p.status === "撌脰?蝧? ? "#a3d4f5" : "white",
+                      p.status === "已複習" ? "#a3d4f5" : "white",
                     border: "0.5px solid #d4ccc5",
                     borderRadius: "4px",
                     fontSize: "12px",
                     cursor: "pointer",
-                    color: p.status === "撌脰?蝧? ? "#476b8b" : "#888",
-                    fontWeight: p.status === "撌脰?蝧? ? "600" : "400",
+                    color: p.status === "已複習" ? "#476b8b" : "#888",
+                    fontWeight: p.status === "已複習" ? "600" : "400",
                   }}
                 >
-                  撌脰?蝧?                </button>
+                  已複習
+                </button>
               </div>
             </div>
           );
@@ -549,7 +554,7 @@ function JapaneseLearning({ userId }) {
   );
 }
 
-/* ==================== ??摮貊?蝯辣嚗????穿? ==================== */
+/* ==================== 韓文學習組件（分頁版本） ==================== */
 function KoreanLearning({ userId }) {
   const [content, setContent] = useState([]);
   const [progress, setProgress] = useState({});
@@ -566,14 +571,14 @@ function KoreanLearning({ userId }) {
   async function loadData() {
     setLoading(true);
     try {
-      // ???抒蔭?批捆
+      // 加載內置內容
       const contentRes = await fetch(`${API_BASE}/korean/content`);
       const contentData = await contentRes.json();
       if (contentData.success) {
         setContent(contentData.content || []);
       }
 
-      // ???冽?脣漲
+      // 加載用戶進度
       const progressRes = await fetch(`${API_BASE}/korean/progress/${userId}`);
       const progressData = await progressRes.json();
       if (progressData.success) {
@@ -584,8 +589,8 @@ function KoreanLearning({ userId }) {
         setProgress(progressMap);
       }
     } catch (err) {
-      console.error("?????豢?憭望?嚗?, err);
-      setMessage("????憭望?");
+      console.error("加載韓文數據失敗：", err);
+      setMessage("❌ 加載失敗");
     } finally {
       setLoading(false);
     }
@@ -601,9 +606,9 @@ function KoreanLearning({ userId }) {
 
       const data = await res.json();
       if (data.success) {
-        setMessage(`??${data.message}`);
+        setMessage(`✅ ${data.message}`);
         setTimeout(() => setMessage(""), 2000);
-        // ????脣漲
+        // 重新加載進度
         const progressRes = await fetch(
           `${API_BASE}/korean/progress/${userId}`
         );
@@ -617,7 +622,7 @@ function KoreanLearning({ userId }) {
         }
       }
     } catch (err) {
-      setMessage("???湔憭望?");
+      setMessage("❌ 更新失敗");
     }
   }
 
@@ -632,12 +637,12 @@ function KoreanLearning({ userId }) {
   if (loading) {
     return (
       <div style={{ textAlign: "center", padding: "20px", color: "#888" }}>
-        ??銝?..
+        加載中...
       </div>
     );
   }
 
-  // ???摩
+  // 分頁邏輯
   const totalPages = Math.ceil(content.length / ITEMS_PER_PAGE);
   const startIndex = currentPage * ITEMS_PER_PAGE;
   const endIndex = startIndex + ITEMS_PER_PAGE;
@@ -645,8 +650,8 @@ function KoreanLearning({ userId }) {
 
   const stats = {
     total: content.length,
-    learned: Object.values(progress).filter((p) => p.status === "撌脣飛").length,
-    reviewed: Object.values(progress).filter((p) => p.status === "撌脰?蝧?)
+    learned: Object.values(progress).filter((p) => p.status === "已學").length,
+    reviewed: Object.values(progress).filter((p) => p.status === "已複習")
       .length,
   };
 
@@ -656,10 +661,10 @@ function KoreanLearning({ userId }) {
         <div
           style={{
             padding: "10px 12px",
-            backgroundColor: message.includes("??) ? "#e8f5e9" : "#ffebee",
+            backgroundColor: message.includes("✅") ? "#e8f5e9" : "#ffebee",
             borderRadius: "6px",
             fontSize: "12px",
-            color: message.includes("??) ? "#2e7d32" : "#c62828",
+            color: message.includes("✅") ? "#2e7d32" : "#c62828",
             textAlign: "center",
           }}
         >
@@ -667,7 +672,7 @@ function KoreanLearning({ userId }) {
         </div>
       )}
 
-      {/* ?脣漲蝯梯? */}
+      {/* 進度統計 */}
       <div
         style={{
           display: "grid",
@@ -685,7 +690,7 @@ function KoreanLearning({ userId }) {
           }}
         >
           <p style={{ fontSize: "12px", color: "#888", margin: "0 0 4px 0" }}>
-            蝮賣
+            總數
           </p>
           <p style={{ fontSize: "20px", fontWeight: "600", color: "#2c2c2a", margin: "0" }}>
             {stats.total}
@@ -701,7 +706,7 @@ function KoreanLearning({ userId }) {
           }}
         >
           <p style={{ fontSize: "12px", color: "#888", margin: "0 0 4px 0" }}>
-            撌脣飛
+            已學
           </p>
           <p style={{ fontSize: "20px", fontWeight: "600", color: "#5a8b5a", margin: "0" }}>
             {stats.learned}
@@ -717,17 +722,18 @@ function KoreanLearning({ userId }) {
           }}
         >
           <p style={{ fontSize: "12px", color: "#888", margin: "0 0 4px 0" }}>
-            撌脰?蝧?          </p>
+            已複習
+          </p>
           <p style={{ fontSize: "20px", fontWeight: "600", color: "#378add", margin: "0" }}>
             {stats.reviewed}
           </p>
         </div>
       </div>
 
-      {/* ?脣漲璇?*/}
+      {/* 進度條 */}
       <div>
         <p style={{ fontSize: "12px", color: "#888", margin: "0 0 6px 0" }}>
-          摮貊??脣漲
+          學習進度
         </p>
         <div
           style={{
@@ -748,30 +754,33 @@ function KoreanLearning({ userId }) {
         </div>
       </div>
 
-      {/* ???批 */}
+      {/* 分頁控制 */}
       <div className="pagination">
         <button
           onClick={() => setCurrentPage(Math.max(0, currentPage - 1))}
           disabled={currentPage === 0}
         >
-          銝???        </button>
+          上一頁
+        </button>
         <span className="page-info">
-          蝚?{currentPage + 1} / {totalPages} ??        </span>
+          第 {currentPage + 1} / {totalPages} 頁
+        </span>
         <button
           onClick={() => setCurrentPage(Math.min(totalPages - 1, currentPage + 1))}
           disabled={currentPage === totalPages - 1}
         >
-          銝???        </button>
+          下一頁
+        </button>
       </div>
 
-      {/* ?∠?蝧餉? - ?芷＊蝷箇????5 ??*/}
+      {/* 卡片翻轉 - 只顯示當前頁的 5 個 */}
       <div>
         <p style={{ fontSize: "12px", color: "#888", margin: "0 0 12px 0" }}>
-          暺??∠?蝧餉?
+          點擊卡片翻轉
         </p>
         {currentItems.map((item) => {
           const p = progress[item.char] || {
-            status: "?芸飛",
+            status: "未學",
             reviewCount: 0,
           };
           const isFlipped = flipped[item.char];
@@ -802,55 +811,56 @@ function KoreanLearning({ userId }) {
 
               <div style={{ display: "flex", gap: "6px" }}>
                 <button
-                  onClick={() => updateStatus(item.char, "?芸飛")}
+                  onClick={() => updateStatus(item.char, "未學")}
                   style={{
                     flex: 1,
                     padding: "8px",
                     backgroundColor:
-                      p.status === "?芸飛" ? "#f5f1ea" : "white",
+                      p.status === "未學" ? "#f5f1ea" : "white",
                     border: "0.5px solid #d4ccc5",
                     borderRadius: "4px",
                     fontSize: "12px",
                     cursor: "pointer",
-                    color: p.status === "?芸飛" ? "#8b5a5a" : "#888",
-                    fontWeight: p.status === "?芸飛" ? "600" : "400",
+                    color: p.status === "未學" ? "#8b5a5a" : "#888",
+                    fontWeight: p.status === "未學" ? "600" : "400",
                   }}
                 >
-                  ?芸飛
+                  未學
                 </button>
                 <button
-                  onClick={() => updateStatus(item.char, "撌脣飛")}
+                  onClick={() => updateStatus(item.char, "已學")}
                   style={{
                     flex: 1,
                     padding: "8px",
                     backgroundColor:
-                      p.status === "撌脣飛" ? "#d0e8d0" : "white",
+                      p.status === "已學" ? "#d0e8d0" : "white",
                     border: "0.5px solid #d4ccc5",
                     borderRadius: "4px",
                     fontSize: "12px",
                     cursor: "pointer",
-                    color: p.status === "撌脣飛" ? "#5a8b5a" : "#888",
-                    fontWeight: p.status === "撌脣飛" ? "600" : "400",
+                    color: p.status === "已學" ? "#5a8b5a" : "#888",
+                    fontWeight: p.status === "已學" ? "600" : "400",
                   }}
                 >
-                  撌脣飛
+                  已學
                 </button>
                 <button
-                  onClick={() => updateStatus(item.char, "撌脰?蝧?)}
+                  onClick={() => updateStatus(item.char, "已複習")}
                   style={{
                     flex: 1,
                     padding: "8px",
                     backgroundColor:
-                      p.status === "撌脰?蝧? ? "#a3d4f5" : "white",
+                      p.status === "已複習" ? "#a3d4f5" : "white",
                     border: "0.5px solid #d4ccc5",
                     borderRadius: "4px",
                     fontSize: "12px",
                     cursor: "pointer",
-                    color: p.status === "撌脰?蝧? ? "#476b8b" : "#888",
-                    fontWeight: p.status === "撌脰?蝧? ? "600" : "400",
+                    color: p.status === "已複習" ? "#476b8b" : "#888",
+                    fontWeight: p.status === "已複習" ? "600" : "400",
                   }}
                 >
-                  撌脰?蝧?                </button>
+                  已複習
+                </button>
               </div>
             </div>
           );
